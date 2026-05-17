@@ -1,0 +1,13 @@
+{
+    "TYPES": {
+        "Actor": {
+            "player": "Player"
+        },
+        "Item": {
+            "gear": "Gear"
+        }
+    },
+    "MY_SYSTEM_ID": {
+        "welcome": "Welcome to <system>!"
+    }
+}
