@@ -1,21 +1,19 @@
 import './system.scss';
 import { setupSettings } from './settings';
 import { MY_SYSTEM_CONSTS } from './consts';
-import { initCalendar } from './integrations/calendar/calendar';
 import { setupModels } from './models/config';
-import { initCombatSettings, setupDocuments } from './documents/config';
-import { retry, sleep } from './utils/time';
+import { setupDocuments } from './documents/config';
 import { mount } from 'svelte';
 import RollerButton from "./components/rolls/HotbarButton.svelte";
 import { CustomCombatTracker } from './overrides/CustomCombatTracker.svelte';
-import { CustomChatMessage } from './overrides/CustomChatMessage.svelte';
+import { SystemChatMessage } from './overrides/CustomChatMessage.svelte';
 import { SystemActor } from './documents/actor.svelte';
 import { SystemItem } from './documents/item.svelte';
 import { SystemTokenDocument } from './documents/token';
 import { setupSheets } from './sheets/config';
-import { AttackFlowApp } from './apps/dodge_prompt.svelte';
 import { injectAllCoreDocumentsReactivity, injectEmbeddedCollectionsReactivity } from './utils/reactor.svelte';
 import { initSockets } from './utils/socket.svelte';
+import { GenericComponentApp } from './apps/generic_app';
 
 Hooks.once('init', async function () {
   console.log("Initializing MY_SYSTEM_CONSTS RPG")
@@ -34,17 +32,22 @@ Hooks.once('init', async function () {
     documents: {
       actor: SystemActor,
       item: SystemItem,
-      message: CustomChatMessage,
+      message: SystemChatMessage,
       token: SystemTokenDocument
     },
     apps: {
-      attack: AttackFlowApp
-    },
-    calendar: {
-      init: initCalendar
     }
   };
 });
+
+function maybeShowWelcome() {
+  if(game.settings.get(MY_SYSTEM_CONSTS.settings.init.welcome)) {
+    new GenericComponentApp(WelcomeComponent, {}, {
+      width: 400,
+      height: 400
+    }).render(true);
+  }
+}
 
 
 // Init sockets

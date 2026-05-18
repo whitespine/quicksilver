@@ -8,6 +8,9 @@
         }
     },
     "MY_SYSTEM_ID": {
-        "welcome": "Welcome to <system>!"
+        "welcome": {
+            "banner": "Welcome to <system>!",
+            "stop": "Don't show this again"
+        }
     }
 }

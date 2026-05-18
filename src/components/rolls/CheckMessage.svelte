@@ -1,19 +1,13 @@
 <script>
     import Die from "./Die.svelte";
     import RollingDie from "./RollingDie.svelte";
-    import crest from "$assets/icons/crest.png";
-    import skull from "$assets/icons/skull.png";
-    import { setDoomedUser } from "../doomcoin/doomcoin_tracker";
-    import {
-        FALLBACK_RESULT_TABLE,
-        resultTables,
-    } from "../../utils/roll.svelte";
     import { suspense, inSuspense } from "../../utils/suspense.svelte";
-    /** @import { RollMessageData, ResultEntry } from "../../utils/roll.svelte" */
+
+    /** @import { CheckMessageData  } from "../../utils/roll" */
 
     let { message } = $props();
 
-    /** @type {RollMessageData} */
+    /** @type {CheckMessageData} */
     let roll_data = $derived(message.MY_SYSTEM_ID);
 
     /** Reconstructed roll from the message
@@ -29,63 +23,21 @@
     /** The sum total of + or - to the roll
      * @type {number}
      */
-    let modifiers = $derived(roll.total - roll.dice[0].total); // Dumb hack, easier
+    let modifiers = $derived(roll.total - roll.dice[0].total); // Dumb hack, won't work in most cases
 
-    /** The result table to pull from */
-    let result_table = $derived(
-        resultTables()[roll_data.roll_type] ?? FALLBACK_RESULT_TABLE,
-    );
-
-    let [base_result_key, base_result] = $derived(
-        result_table.resultFor(roll.total, roll_data.difficulty, null),
-    );
-    let [final_result_key, _] = $derived(
-        result_table.resultFor(
-            roll.total,
-            roll_data.difficulty,
-            roll_data.coin_result,
-        ),
-    );
-
-    /** @type {Array<[string, ResultEntry]>*/
-    let entries_to_show = $derived.by(() => {
-        let neighbors = result_table.neighborEntries(base_result_key);
-        return [
-            neighbors.below,
-            [base_result_key, base_result],
-            neighbors.above,
-        ].filter((x) => x);
-    });
 
     // Modify this roll to have a flipped doomcoin. DSN integrated
-    async function flipDoomcoin() {
-        // Moves the result up or down by one
-        let doomcoin = await new Roll("1d2").roll();
-        let flip_value = doomcoin.total == 2 ? 1 : -1;
+    async function pushRoll() {
+        // Just reroll it
+        let roll = await new Roll(roll_data.params.formula).roll();
+        // TODO - make this work properly
         await game.messages.get(message.id).update({
-            [`flags.${game.system.id}.coin_result`]: flip_value,
-            [`flags.${game.system.id}.coin_suspense`]: suspense(doomcoin),
+            rolls: [roll],
+            [`flags.${game.system.id}.suspense`]: suspense(doomcoin),
         });
-        setDoomedUser(game.user.isGM ? null : game.user);
     }
 </script>
 
-<h2 class="MY_SYSTEM_ID">
-    <span>{result_table.label} - {message.speakerActor?.name ?? "???"}</span>
-    {#if roll_data.coin_result == 0}
-        <a
-            class="doomcoin unflipped"
-            onclick={flipDoomcoin}
-            aria-label="Flip Doomcoin"
-        >
-            <i class="fas fa-coin"></i>
-        </a>
-    {:else if roll_data.coin_result == 1}
-        <img class="doomcoin flipped" src={crest} alt="Crest" />
-    {:else if roll_data.coin_result == -1}
-        <img class="doomcoin flipped" src={skull} alt="Skull" />
-    {/if}
-</h2>
 <div class="MY_SYSTEM_ID dice">
     {#each die_results as die}
         {#if inSuspense(roll_data.roll_suspense)}

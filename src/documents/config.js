@@ -1,4 +1,4 @@
-import { SystemChatMessage } from "../overrides/MY_SYSTEM_CONSTSChatMessage.svelte";
+import { SystemChatMessage } from "../overrides/CustomChatMessage.svelte";
 import { SystemActor } from "./actor.svelte";
 import { SystemCombat, SystemCombatant } from "./combat";
 import { SystemItem } from "./item.svelte";

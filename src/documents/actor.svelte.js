@@ -1,8 +1,6 @@
-/** @import {Consequence} from "../utils/roll.svelte" */
+/** @import {Consequence} from "../utils/roll" */
 
 import { GenericComponentApp } from "../apps/generic_app";
-import { RollerApp } from "../apps/roll_app.svelte";
-import EditTraitApp from "../components/apps/EditTraitApp.svelte";
 
 /**
  * Our custom class for Actors
@@ -48,22 +46,6 @@ export class SystemActor extends Actor {
         // Save only if necessary
         if (Object.keys(mods).length > 0) {
             this.updateSource(mods);
-        }
-    }
-
-    // Apply the dead status effect
-    async markDead() {
-        if (!this.statuses.has("dead")) {
-            await this.createEmbeddedDocuments("ActiveEffect", [{
-                name: "Dead",
-                img: "icons/svg/skull.svg",
-                statuses: ["dead"],
-                flags: {
-                    core: {
-                        overlay: true // Makes it big
-                    }
-                }
-            }]);
         }
     }
 
