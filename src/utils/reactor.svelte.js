@@ -69,6 +69,9 @@ const CORE_INJECTS = [
     }, {
         target: Combatant,
         keys: ["name", "img", "system"]
+    }, {
+        target: ChatMessage,
+        keys: ["rolls", "flags"]
     }
 ];
 

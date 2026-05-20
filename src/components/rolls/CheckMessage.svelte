@@ -25,20 +25,21 @@
      */
     let modifiers = $derived(roll.total - roll.dice[0].total); // Dumb hack, won't work in most cases
 
-
     // Modify this roll to have a flipped doomcoin. DSN integrated
     async function pushRoll() {
         // Just reroll it
         let roll = await new Roll(roll_data.params.formula).roll();
-        // TODO - make this work properly
         await game.messages.get(message.id).update({
             rolls: [roll],
-            [`flags.${game.system.id}.suspense`]: suspense(doomcoin),
+            [`flags.${game.system.id}`]: {
+                suspense: suspense(roll),
+                pushed: true,
+            },
         });
     }
 </script>
 
-<div class="MY_SYSTEM_ID dice">
+<div class={{ MY_SYSTEM_ID: true, dice: true, pushed: roll_data.pushed }}>
     {#each die_results as die}
         {#if inSuspense(roll_data.suspense)}
             <RollingDie />
@@ -49,11 +50,23 @@
     <span>+</span>
     <span>{modifiers}</span>
     <span>→</span>
-    <span class={["result", { rolling: inSuspense(roll_data.suspense) }]}> {roll.total} </span>
+    <span class={["result", { rolling: inSuspense(roll_data.suspense) }]}>
+        {roll.total}
+    </span>
+    {#if !roll_data.pushed}
+        <button data-tooltip="Pushing a roll rerolls it - but only once!" onclick={pushRoll}>
+            Push!
+        </button>
+    {/if}
 </div>
 
 <style lang="scss">
     .dice {
+        &.pushed {
+            background-color: var(--color-warm-1);
+            color: var(--color-cool-5);
+        }
+
         display: flex;
         flex-direction: row;
 
