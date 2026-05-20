@@ -19,20 +19,20 @@
 </script>
 
 <div class="container">
-    <div class="row">
-        {#each { length: 10 } as _, i}
-            <button
-                class={{ col: true, checked: value >= i + 1 }}
-                onclick={(e) => (stop(e), click(i + 1))}
-                aria-label={`Set to ${value == i ? i - 1 : i}`}
-            ></button>
-        {/each}
-    </div>
+    {#each { length: 10 } as _, i}
+        <button
+            class={{ col: true, checked: value >= i + 1 }}
+            onclick={(e) => (stop(e), click(i + 1))}
+            aria-label={`Set to ${value == i ? i - 1 : i}`}
+        ></button>
+    {/each}
 </div>
 
 <style lang="scss">
     .container {
         margin-top: 6px;
+        display: flex;
+        flex-direction: row;
     }
     button {
         --size: 16px;

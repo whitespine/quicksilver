@@ -10,11 +10,17 @@ import { targetedTokens } from "./target.svelte";
 
 /** Produce a formula for a roll with a given bonus. Customize this to suite your system
  * 
- * @param {("standard" | "hasty" | "focused")} roll_type The type of roll
+ * @param {("standard" | "disadvantage" | "advantage")} mode The type of roll
  * @param {number} bonus The flat bonus
  */
-export function formulaFor(bonus = 0) {
-    return `1d6k + ${bonus}`;
+export function formulaFor(mode, bonus = 0) {
+    if(mode == "advantage") {
+        return `2d6k1 + ${bonus}`;
+    } else if(mode == "disadvantage") {
+        return `2d6kl1 + ${bonus}`;
+    } else {
+        return `1d6 + ${bonus}`;
+    }
 }
 
 /**

@@ -2,7 +2,7 @@ import { SvelteApplicationMixin } from "../overrides/svelte_mixin.svelte";
 import NPCSheetComponent from "../components/sheets/npc/NPCSheet.svelte";
 import PlayerSheetComponent from "../components/sheets/player/PlayerSheet.svelte";
 
-export class CustomeActorSheet extends foundry.applications.sheets.ActorSheetV2 {
+export class SystemActorSheet extends foundry.applications.sheets.ActorSheetV2 {
     static DEFAULT_OPTIONS = {
         classes: ["MY_SYSTEM_ID", "actor"],
         closeOnSubmit: false,
@@ -48,7 +48,7 @@ export class CustomeActorSheet extends foundry.applications.sheets.ActorSheetV2 
     }
 }
 
-export class NPCSheet extends SvelteApplicationMixin(CustomActorSheet) {
+export class NPCSheet extends SvelteApplicationMixin(SystemActorSheet) {
     static DEFAULT_OPTIONS = {
         classes: ["npc"],
         svelte: {
@@ -95,7 +95,7 @@ export class NPCSheet extends SvelteApplicationMixin(CustomActorSheet) {
     }
 }
 
-export class PlayerSheet extends SvelteApplicationMixin(CustomActorSheet) {
+export class PlayerSheet extends SvelteApplicationMixin(SystemActorSheet) {
     static DEFAULT_OPTIONS = {
         classes: ["player"],
         svelte: {

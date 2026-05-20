@@ -1,20 +1,13 @@
 import Roller from "../components/rolls/Roller.svelte";
-import { DOOMSONG } from "../consts";
+import { MY_SYSTEM_CONSTS } from "../consts";
 import { SvelteApplicationMixin } from "../overrides/svelte_mixin.svelte";
 import { onlineOwners } from "../utils/ownership";
 
 export class RollerApp extends SvelteApplicationMixin(foundry.applications.api.ApplicationV2) {
-    /** @type {Actor} */
-    actor;
-
-    /** Called when an attack flow is started or a chat message is created by the app.
-     * If the app is closed before doing either of those things, returns null.
-     * @type {(ChatMessage | AttackFlow | null) => any} 
+    /**  The actor used to summon this roller app
+     * @type {Actor} 
      */
-    callback;
-
-    /** Should we still callback when we close? */
-    _callback_on_close = true;
+    actor;
 
     constructor(actor, options = {}) {
         if (!(actor instanceof Actor)) {
@@ -38,15 +31,6 @@ export class RollerApp extends SvelteApplicationMixin(foundry.applications.api.A
             // width: 400,
             // height: "auto"
         }
-    }
-
-
-    // Cleanup
-    async close(options) {
-        if (this.callback && this._callback_on_close) {
-            this.callback(null);
-        }
-        return super.close(options);
     }
 
     /**

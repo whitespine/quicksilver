@@ -1,5 +1,5 @@
 <script>
-    import { RollerApp } from "../../apps/roll_app.svelte";
+    import { RollerApp } from "../../apps/roller.svelte";
     function promptRoll() {
         let actor = ChatMessage.getSpeakerActor(ChatMessage.getSpeaker());
         if(!actor) {

@@ -1,5 +1,15 @@
 import { mount, unmount } from 'svelte';
 
+/*
+ * The magic mixin to use for svelte reactive component mounting.
+ * Props are minimal:
+ * $props = {
+ *   app: The Application being rendered
+ *   context: The result of _prepareContext
+ * } 
+ * in general, focus on using _prepareContext, then extract from there the $derived
+ */
+
 function SvelteApplicationMixin(BaseApplication) {
   class SvelteApplication extends BaseApplication {
     #componentInstance;

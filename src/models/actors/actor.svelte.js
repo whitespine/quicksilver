@@ -32,5 +32,6 @@ export class ActorModel extends SystemDataModel {
         if(sourceData.old_power && sourceData.power == null) {
             sourceData.power = sourceData.old_power;
         }
+        return sourceData;
     }
 }

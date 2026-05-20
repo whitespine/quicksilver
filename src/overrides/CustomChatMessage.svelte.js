@@ -41,7 +41,7 @@ export class SystemChatMessage extends ChatMessage {
         let popup = options.canDelete === false;
         let mode = popup ? "popup" : "message";
         let systemFlagType = this.flags[game.system.id]?.["type"]; 
-        if (systemFlagType == "roll") {
+        if (systemFlagType == "roll_check") {
             return this.getCheckHTML(mode);
         } else if (systemFlagType == "show_gear") {
             return this.getGearHTML(mode);

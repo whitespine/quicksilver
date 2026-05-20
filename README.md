@@ -57,6 +57,8 @@ To add a new actor / item:
    - This is what will be rendered in the sheet. Do whatever structure you like!
 - Add a new sheet class to `src/sheets/ActorSheet.js` or `src/sheets/ItemSheet.js`
 - Add proper registration of new sheet to `src/sheets/config.js`
+- Add a new model class to `src/models` extending the appropriate supertype
+- Add proper model registration of new model to `src/models/config.js`
 
 #### Showing an arbitrary svelte component window
 To show a generic svelte component (say, a welcome window, a damage calculator, whatever), you can use the `GenericComponentApp` in `src/apps/generic_app.js`, supplying

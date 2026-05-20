@@ -1,11 +1,6 @@
 <script>
     import { fixClasses } from "../../utils/classes";
-    let {
-        value,
-        discarded,
-        class: className,
-        ...restProps
-    } = $props();
+    let { value, discarded, class: className, ...restProps } = $props();
     let fullClasses = $derived.by(() => {
         return {
             discarded: !!discarded,
@@ -14,12 +9,7 @@
     });
 </script>
 
-<span
-    {...restProps}
-    class={fullClasses}
-    src={value_map[value]}
-    alt={value}
->{value}</span>
+<span {...restProps} class={fullClasses} alt={value}> {value} </span>
 
 <style lang="scss">
     span {
@@ -27,6 +17,8 @@
         width: 32px;
         height: 32px;
         background-color: gray;
+        text-align: center;
+        font-size: x-large;
     }
     .discarded {
         opacity: 33%;

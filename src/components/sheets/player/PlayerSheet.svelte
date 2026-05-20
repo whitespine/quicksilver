@@ -1,22 +1,16 @@
 <script>
     import { stop } from "../../../utils/handlers";
-    import PlayerAbilities from "./PlayerAbilities.svelte";
-    import PlayerBio from "./PlayerBio.svelte";
-    import PlayerCombat from "./PlayerCombat.svelte";
-    import PlayerConditions from "./PlayerConditions.svelte";
-    import PlayerGear from "./PlayerGear.svelte";
-    import PlayerNotes from "./PlayerNotes.svelte";
+    import Portrait from "../../fields/Portrait.svelte";
+    import ProsemirrorField from "../../fields/ProsemirrorField.svelte";
+    import UpdateInput from "../../fields/UpdateInput.svelte";
     let { app, context } = $props();
     const TABS = {
         bio: "Biography",
-        abilities: "Abilities",
         gear: "Gear",
-        combat: "Combat",
-        notes: "Notes",
-        conditions: "Conditions",
     };
+    let actor = $derived(app.actor);
     let tab = $state("bio");
-    let edit = $state(true);
+    let edit = $state(false);
 
     function swapTab(e, tab_id) {
         stop(e);
@@ -26,47 +20,75 @@
 
 <form class="root" onsubmit={stop}>
     <button hidden disabled>Snake Eater</button>
-
+    <div class="header">
+        <Portrait doc={actor} {edit} width="128px" height="128px"></Portrait>
+        <div class="name-section">
+            {#if edit}
+                <label for="name"> Name: </label>
+                <UpdateInput doc={actor} path="name" name="name"></UpdateInput>
+            {:else}
+                <span> Name: {actor.name} </span>
+            {/if}
+        </div>
+    </div>
     <div class="tabs">
         {#each Object.entries(TABS) as [tab_id, tab_label]}
             <button
-                class={{ invert: tab_id == tab }}
-                onclick={(e) => swapTab(e, tab_id)}>{tab_label}</button
+                class={{ on: tab_id == tab }}
+                onclick={(e) => swapTab(e, tab_id)}
             >
+                {tab_label}
+            </button>
         {/each}
         <button
-            hidden={![].includes(tab)}
             aria-label="Toggle Edit"
             onclick={(e) => (stop(e), (edit = !edit))}
-            class={{ invert: edit }}
+            class={{ on: edit, edit: true }}
         >
+            Edit
             <i class="fas fa-edit"></i>
         </button>
     </div>
 
     <div class="body">
         {#if tab == "bio"}
-            <PlayerBio {app} {context} />
-        {:else if tab == "abilities"}
-            <PlayerAbilities {app} {context} />
+            <h3> Biography </h3>
+            {#if edit}
+                <ProsemirrorField doc={actor} path="system.biography"></ProsemirrorField>
+            {:else}
+                {@html actor.system.biography} 
+            {/if}
         {:else if tab == "gear"}
-            <PlayerGear {app} {context} />
-        {:else if tab == "combat"}
-            <PlayerCombat {app} {context} />
-        {:else if tab == "notes"}
-            <PlayerNotes {app} {context} />
-        {:else if tab == "conditions"}
-            <PlayerConditions {app} {context} />
+            Gear
         {/if}
     </div>
 </form>
 
 <style lang="scss">
+    .header {
+        display: flex;
+        align-items: center;
+    }
+
+    // For active buttons
+    .on {
+        background-color: var(--color-warm-1);
+        color: var(--color-cool-5);
+    }
+
     .tabs {
         display: flex;
         flex-direction: row;
         border-bottom: solid black 1px;
-        padding-left: 20px;
+        padding: 20px 0px;
+
+        > * {
+            flex-grow: 2;
+        }
+
+        .edit {
+            flex-grow: 1;
+        }
 
         button {
             height: 3em;
