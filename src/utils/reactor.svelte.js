@@ -9,7 +9,9 @@
  * svelte reactivity to any foundry document at runtime
  * 
  * Further, we use `injectEmbeddedCollectionsReactivity` to monkey patch the `initialize` method,
- * generating a new `svelte` property that is a SvelteMap that reflects the internal state of the EmbeddedCollection.
+ * generating a new `svelte` property on any embedded collection that is a SvelteMap,
+ * which reflects the internal state of the EmbeddedCollection as a Map (not necessarily reflecting the order of the app).
+ * 
  * This way, any time the embedded collection is updated, we either do a first time initialization or a minimal update
  * of this SvelteMap, and likewise make any observation of this collection reactive.
  * This reactivity is not deep - CORE_INJECTS is necessary so the documents themselves are reactive

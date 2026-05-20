@@ -3,6 +3,8 @@
     import Portrait from "../../fields/Portrait.svelte";
     import ProsemirrorField from "../../fields/ProsemirrorField.svelte";
     import UpdateInput from "../../fields/UpdateInput.svelte";
+    import ViewGear from "../../items/ViewGear.svelte";
+
     let { app, context } = $props();
     const TABS = {
         bio: "Biography",
@@ -11,6 +13,7 @@
     let actor = $derived(app.actor);
     let tab = $state("bio");
     let edit = $state(false);
+    let items = $derived(Array.from(context.actor.items.svelte.values()));
 
     function swapTab(e, tab_id) {
         stop(e);
@@ -52,14 +55,22 @@
 
     <div class="body">
         {#if tab == "bio"}
-            <h3> Biography </h3>
-            {#if edit}
-                <ProsemirrorField doc={actor} path="system.biography"></ProsemirrorField>
-            {:else}
-                {@html actor.system.biography} 
-            {/if}
+            <div>
+                <h3>Biography</h3>
+                {#if edit}
+                    <ProsemirrorField doc={actor} path="system.biography"
+                    ></ProsemirrorField>
+                {:else}
+                    {@html actor.system.biography}
+                {/if}
+            </div>
         {:else if tab == "gear"}
-            Gear
+            <div>
+                <h3>Gear</h3>
+                {#each items as i}
+                    <ViewGear item={i} {edit}></ViewGear>
+                {/each}
+            </div>
         {/if}
     </div>
 </form>
