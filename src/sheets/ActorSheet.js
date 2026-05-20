@@ -74,6 +74,7 @@ export class NPCSheet extends SvelteApplicationMixin(SystemActorSheet) {
                     // string that MUST match one of your `actions`
                     // action: "toggleEdit",
                     action: "toggleEdit",
+                    visible: true
                 }
             ]
         }
@@ -85,6 +86,7 @@ export class NPCSheet extends SvelteApplicationMixin(SystemActorSheet) {
 
     toggleEdit() {
         // Due to weird bindings, we can use `this`
+        // This.props is a reactive state, and so will behave as we expect $props to generally behave!
         let edit = this.props.edit ?? false;
         edit = !edit;
         this.props.edit = edit;
