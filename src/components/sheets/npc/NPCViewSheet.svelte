@@ -1,18 +1,32 @@
 <script>
     import { stop } from "../../../utils/handlers";
     let { app, context } = $props();
+    import Portrait from "../../fields/Portrait.svelte";
+
     let actor = $derived(context.actor);
-    let edit = $derived(app.isEditable);
+    let canEdit = $derived(app.isEditable);
+
+    function startEdit(e) {
+        stop(e);
+        app.props.edit = true;
+    }
 </script>
 
 <div class="frame-body">
     <div class="header">
-        <div class="identity">
-            <h1>{context.actor.name}</h1>
-            {#if edit}
-                <button onclick={(e) => (stop(e), app.toggleEdit())}>Edit</button>
+        <div class="portrait-stack">
+            <Portrait
+                doc={actor}
+                path="img"
+                height="175px"
+                callback={(img) => app.setImage(img)}
+                edit={false}
+            />
+            {#if canEdit}
+                <button onclick={startEdit}>Edit</button>
             {/if}
         </div>
+        <h1>{context.actor.name}</h1>
     </div>
 </div>
 
@@ -22,31 +36,21 @@
         flex-direction: column;
         align-items: center;
 
+        .portrait-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            button {
+                width: 100%;
+            }
+        }
+
         .header {
             width: 100%;
             display: flex;
             flex-direction: row;
             border-bottom: solid black 2px;
             align-items: center;
-
-            .identity {
-                flex-grow: 1;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                .traits {
-                    display: flex;
-                    flex-direction: row;
-                    flex-wrap: wrap;
-                    justify-content: center;
-                    padding-bottom: 10px;
-
-                    span {
-                        margin-left: 2px;
-                        margin-right: 2px;
-                    }
-                }
-            }
         }
     }
 </style>

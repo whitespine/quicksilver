@@ -1,5 +1,4 @@
 import { ActorModel } from "./actor.svelte";
-import PlayerDefaultMoves from "./player_moves.json"
 
 const fields = foundry.data.fields;
 

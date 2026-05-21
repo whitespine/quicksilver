@@ -59,7 +59,7 @@ export function stepwiseResolveDotpath(obj, path) {
  *
  * @typedef {object} DrilldownDocumentResult 
  *
- * @property {IconActor | IconItem} sub_doc The last document traversed while following path from root_doc. Usually just root_doc
+ * @property {FoundryDocument} sub_doc The last document traversed while following path from root_doc. Usually just root_doc
  *
  * @property {string} sub_path Path from sub_doc to terminus
  *
@@ -69,7 +69,7 @@ export function stepwiseResolveDotpath(obj, path) {
 /**
  * A variant of resolve_dotpath that provides more context about documents we encounter along the way.
  *
- * @param {IconActor | IconItem} root_doc The document we are starting at
+ * @param {FoundryDocument} root_doc The document we are starting at
  *
  * @param {string} path The path to resolve
  *

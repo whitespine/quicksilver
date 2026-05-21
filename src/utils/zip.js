@@ -1,5 +1,9 @@
 
 
+/*
+* like in python
+*/
+
 // https://stackoverflow.com/questions/22015684/zip-arrays-in-javascript
 // Zips arrays together. Mismatch => undefined
 export function zip(...arr) {

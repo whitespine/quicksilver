@@ -1,8 +1,9 @@
 import { mount, unmount } from 'svelte';
-import RollMessage from '../components/rolls/RollMessage.svelte'
+import CheckMessage from '../components/rolls/CheckMessage.svelte'
+import ViewGearMessage from '../components/items/ViewGearMessage.svelte'
 
 
-export class CustomChatMessage extends ChatMessage {
+export class SystemChatMessage extends ChatMessage {
     // State
     custom = $state({});
     _svelte_wrappers = {};
@@ -16,7 +17,9 @@ export class CustomChatMessage extends ChatMessage {
             // Instantiate props
             let wrapper =  document.createElement("li")
             this._svelte_wrappers[mode] = wrapper;
-            wrapper.classList.add("chat-message")
+            wrapper.classList.add("message"); // V14+
+            wrapper.classList.add("chat-message"); // V13
+            wrapper.dataset["messageId"] = this.id;
             this._svelte_components[mode] = mount(component, { props: {
                 message: this
             }, target: wrapper });
@@ -25,24 +28,32 @@ export class CustomChatMessage extends ChatMessage {
         return this._svelte_wrappers[mode];
     }
 
-    // For MY_SYSTEM_ID rolls, we have a custom svelte component :)
-    async getRollHTML(mode) {
-        return this.populateAsComponent(RollMessage, mode);
+    async getCheckHTML(mode) {
+        return this.populateAsComponent(CheckMessage, mode);
     }
 
-    // Override base function
+    async getGearHTML(mode) {
+        return this.populateAsComponent(ViewGearMessage, mode);
+    }
+
+    // Override base functionality to 
     async renderHTML(options={}) {
         let popup = options.canDelete === false;
         let mode = popup ? "popup" : "message";
-        if (this.flags[game.system.id]?.["type"] == "roll") {
-            return this.getRollHTML(mode);
+        let systemFlagType = this.flags[game.system.id]?.["type"]; 
+        if (systemFlagType == "roll_check") {
+            return this.getCheckHTML(mode);
+        } else if (systemFlagType == "show_gear") {
+            return this.getGearHTML(mode);
         } else {
+            // 
             return super.renderHTML();
         }
     }
 }
 
 // Disable inbuilt DSN roll display for MY_SYSTEM_ID messages. We do these manually
+// TODO: Should this be default behavior for quicksilver?
 Hooks.on('diceSoNiceRollStart', (messageId, context) => {
     //Hide this roll
     if(game.messages.get(messageId)?.flags[game.system.id]?.["type"] == "roll") {
@@ -51,7 +62,8 @@ Hooks.on('diceSoNiceRollStart', (messageId, context) => {
 });
 
 
-// Create a cleanup hook
+// Create a cleanup hook to unmount messages as they're deleted
+// TODO: determine if this is necessary in v14+
 Hooks.on("deleteChatMessage", (message) => {
     if(message._svelte_component) {
         for(let [k, v] of Object.entries(message._svelte_wrappers)) {

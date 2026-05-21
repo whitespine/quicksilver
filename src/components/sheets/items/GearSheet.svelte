@@ -1,23 +1,31 @@
 <script>
     import Portrait from "../../fields/Portrait.svelte";
-    import { griddedTextField } from "../GenericSheetSnippets.svelte";
+    import UpdateInput from "../../fields/UpdateInput.svelte";
     let { context, app } = $props();
     let gear = $derived(context.item);
     let edit = $derived(app.isEditable);
 </script>
 
 <div class="container">
-    <div class="row">
-        <div class="col">
-            <div>
-                <Portrait
-                    height="128px"
-                    style="margin-left: auto; margin-right: auto"
-                    doc={gear}
-                    {edit}
-                />
-            </div>
-        </div>
+    <div>
+        <Portrait
+            height="128px"
+            style="margin-left: auto; margin-right: auto"
+            doc={gear}
+            {edit}
+        />
     </div>
-    {@render griddedTextField(gear, "Name", "name")}
+    <div>
+        <UpdateInput doc={gear} path="name" />
+    </div>
 </div>
+
+<style lang="scss">
+
+.container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+</style>
