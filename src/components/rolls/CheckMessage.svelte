@@ -1,6 +1,7 @@
 <script>
     import Die from "./Die.svelte";
     import RollingDie from "./RollingDie.svelte";
+    import { formulaFor } from "../../utils/roll";
     import { suspense, inSuspense } from "../../utils/suspense.svelte";
 
     /** @import { CheckMessageData  } from "../../utils/roll" */
@@ -28,7 +29,7 @@
     // Modify this roll to have a flipped doomcoin. DSN integrated
     async function pushRoll() {
         // Just reroll it
-        let roll = await new Roll(roll_data.params.formula).roll();
+        let roll = await new Roll(formulaFor(roll_data.params)).roll();
         await game.messages.get(message.id).update({
             rolls: [roll],
             [`flags.${game.system.id}`]: {
@@ -54,7 +55,10 @@
         {roll.total}
     </span>
     {#if !roll_data.pushed}
-        <button data-tooltip="Pushing a roll rerolls it - but only once!" onclick={pushRoll}>
+        <button
+            data-tooltip="Pushing a roll rerolls it - but only once!"
+            onclick={pushRoll}
+        >
             Push!
         </button>
     {/if}

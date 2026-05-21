@@ -4,7 +4,7 @@ import { MY_SYSTEM_CONSTS } from './consts';
 import { setupModels } from './models/config';
 import { setupDocuments } from './documents/config';
 import { mount } from 'svelte';
-import RollerButton from "./components/rolls/HotbarButton.svelte";
+import RollerApp from "./components/rolls/Roller.svelte";
 import { CustomCombatTracker } from './overrides/CustomCombatTracker.svelte';
 import { SystemChatMessage } from './overrides/CustomChatMessage.svelte';
 import { SystemActor } from './documents/actor.svelte';
@@ -67,7 +67,7 @@ if (import.meta.hot) {
 
 Hooks.on('renderHotbar', function (_hotbar, element, _what, _meta) {
   let ui_bottom = document.querySelector("#hotbar");
-  mount(RollerButton, {
+  mount(RollerApp, {
     target: ui_bottom
   });
 });

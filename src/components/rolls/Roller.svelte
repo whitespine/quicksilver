@@ -1,65 +1,122 @@
 <script>
-    import {  formulaFor, rollCheck } from "../../utils/roll";
+    import { formulaFor, rollCheck } from "../../utils/roll";
     import Incrementer from "../fields/Incrementer.svelte";
-
-    /** @import {RollerApp} from "../../apps/roller.svelte" */
+    import { RollerState } from "./roller_state.svelte";
+    import { stop } from "../../utils/handlers";
+    import { slide } from "svelte/transition";
 
     /**
-     * @type {({ app: RollerApp })}
+     * Runs when they press the button at the bottom
      */
-    let { app } = $props();
-
-    let difficulty = $state(5);
-    let bonus = $state(0);
-
     // Roll handler
     async function roll(mode) {
-        let formula = formulaFor(mode, bonus);
-        rollCheck({ difficulty, formula }).then((result) => {
-            if (app.callback) app.callback(result.message);
-        });
-        app.close();
+        RollerState.params.mode = mode;
+        rollCheck(RollerState.params);
+    }
+
+    function onClickRoot(e) {
+        stop(e);
+        RollerState.visible = !RollerState.visible;
     }
 </script>
 
-<div class="MY_SYSTEM_ID">
-    <h1>Roll Check</h1>
-    <div class="difficulty">
-        <span>Difficulty:</span>
-        <Incrementer
-            type="number"
-            name="difficulty"
-            min="0"
-            bind:value={difficulty}
-        />
-    </div>
-    <div class="bonus">
-        <span>Bonus:</span>
-        <Incrementer
-            type="number"
-            name="bonus"
-            min="0"
-            bind:value={bonus}
-        />
-    </div>
-    <div class="roll-buttons">
-        <button onclick={() => roll("disadvantage")}> Disadvantage </button>
-        <button onclick={() => roll("standard")}> Standard </button>
-        <button onclick={() => roll("advantage")}> Advantage </button>
+<!-- svelte-ignore a11y_click_events_have_key_events -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="MY_SYSTEM_ID anchor">
+    <div
+        class={{
+            root: true,
+            contracted: !RollerState.visible,
+            expanded: RollerState.visible,
+        }}
+        onclick={onClickRoot}
+    >
+        <h1>Roll</h1>
+        {#if RollerState.visible}
+            <div transition:slide>
+                <div class="difficulty">
+                    <span>Difficulty:</span>
+                    <Incrementer
+                        type="number"
+                        name="difficulty"
+                        min="0"
+                        bind:value={RollerState.params.difficulty}
+                    />
+                </div>
+                <div class="bonus">
+                    <span>Bonus:</span>
+                    <Incrementer
+                        type="number"
+                        name="bonus"
+                        min="0"
+                        bind:value={RollerState.params.bonus}
+                    />
+                </div>
+                <div class="roll-buttons">
+                    <button onclick={(e) => [stop(e), roll("disadvantage")]}>
+                        Disadvantage
+                    </button>
+                    <button onclick={(e) => [stop(e), roll("standard")]}> Standard </button>
+                    <button onclick={(e) => [stop(e), roll("advantage")]}>
+                        Advantage
+                    </button>
+                </div>
+            </div>
+        {/if}
     </div>
 </div>
 
 <style lang="scss">
-    .container {
-        background-color: white;
-        border: solid black 1px;
-        padding: 5px;
-        margin-right: 10px;
-        display: flex;
-        flex-direction: column;
+    .anchor, .root {
+        width: 350px;
+        margin-bottom: -16px;
+        align-self: end;
+    }
+
+    .anchor {
+        position: relative;
+    }
+
+    .root {
+        // This is what keeps it where it ought to be!
+        position: absolute;
+
+        // Make it mostly on top of things, but not too ontop!
         z-index: calc(var(--z-index-ui) + 10);
         pointer-events: all;
-        color: black;
-        margin: -1rem;
+
+        // Coloring and styling of the background
+        background-color: var(--slot-color);
+        border-radius: 10px 10px 0px 0px;
+        padding: 5px;
+
+        // Layout in a sensible way
+        display: flex;
+        flex-direction: column;
+        text-align: center;
+
+        transition: all;
+        &.expanded {
+            bottom: 16px;
+        }
+
+        &.contracted {
+            bottom: 0px;
+            cursor: pointer;
+        }
+    }
+
+    .bonus, .difficulty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .roll-buttons {
+        display: flex;
+        flex-direction: row;
+        > * {
+            flex-grow: 1;
+        }
     }
 </style>

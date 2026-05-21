@@ -3,36 +3,37 @@ import { targetedTokens } from "./target.svelte";
 
 /** An attempt at a skill or other basic check check. Customize to suite your system - all the parameters of a roll should be contained herein
  * @typedef {object} CheckParams
- * @property {string} formula The formula for the roll
+ * @property {"standard" | "disadvantage" | "advantage"} mode The mode for the roll
  * @property {number} difficulty The difficulty of the roll
+ * @property {number} bonus The bonus to the roll
  * @property {string} [author] The author to override. 
  */
 
 /** Produce a formula for a roll with a given bonus. Customize this to suite your system
  * 
- * @param {("standard" | "disadvantage" | "advantage")} mode The type of roll
- * @param {number} bonus The flat bonus
+ * @param {CheckParams} params The roll params
  */
-export function formulaFor(mode, bonus = 0) {
-    if(mode == "advantage") {
-        return `2d6k1 + ${bonus}`;
-    } else if(mode == "disadvantage") {
-        return `2d6kl1 + ${bonus}`;
+export function formulaFor(params) {
+    if(params.mode == "advantage") {
+        return `2d6k1 + ${params.bonus}`;
+    } else if(params.mode == "disadvantage") {
+        return `2d6kl1 + ${params.bonus}`;
     } else {
-        return `1d6 + ${bonus}`;
+        return `1d6 + ${params.bonus}`;
     }
 }
 
 /**
  * 
  * @param {CheckParams} check_details 
+ * @param {Actor} speaker Possible other speaker to use 
  * @returns {Promise<{
  *   message: ChatMessage,
  *   roll: Roll
  * }>}
  */
-export async function rollCheck(check_details) {
-    let { difficulty = 5, formula, speaker = null } = check_details;
+export async function rollCheck(check_details, speaker=null) {
+    let formula = formulaFor(check_details);
     let roll = await new Roll(formula).roll();
 
     // Send to chat immediately. 
