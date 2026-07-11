@@ -1,0 +1,52 @@
+@layer system {
+    /*@font-face {
+        font-family: 'SystemFont';
+        src: url('../fonts/BUNGEE-REGULAR.woff2') format('woff');
+        // src: url('./assets/fonts/BUNGEE-REGULAR.TTF') format('truetype');
+        font-weight: normal;
+        font-style: normal;
+        font-display: swap;
+    }*/
+
+    .MY_SYSTEM_ID,
+    #dnd-action-dragged-el {
+
+        h1,
+        h2,
+        h3,
+        h4,
+        label,
+        .pseudo-label {
+            margin: 0px;
+            font-family: var(--MY_SYSTEM_ID-font);
+        }
+
+        h2 {
+            font-size: 1.2rem;
+        }
+        h3 {
+            font-size: 1.0rem;
+        }
+        h4 {
+            font-size: 0.8rem;
+        }
+
+        .clip-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nowrap {
+            white-space: nowrap;
+        }
+
+        .bold {
+            font-weight: bold;
+        }
+
+        .italic {
+            font-style: italic;
+        }
+    }
+}

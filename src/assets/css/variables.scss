@@ -1,0 +1,13 @@
+@layer system {
+
+    .MY_SYSTEM_ID,
+    #dnd-action-dragged-el {
+        --border-radius: 24px;
+        --inner-box-margin: 3px;
+        --inner-box-padding: 7px;
+        --unpad: calc(var(--inner-box-padding) * -1);
+        --dash-line: 2px dashed black;
+        --system-font: 'SystemFont', sans-serif;
+        --fade-time: 0.3s;
+    }
+}

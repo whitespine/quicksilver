@@ -1,0 +1,43 @@
+@layer system {
+    .MY_SYSTEM_ID,
+    #dnd-action-dragged-el {
+        button:hover {
+            --button-hover-text-color: black;
+        }
+
+        .invert {
+            filter: invert(1)
+        }
+
+        // Custom tooltip - overrides how data-tooltip appears
+        &#tooltip {
+            background-color: white !important;
+            border: 1px solid black;
+            border-radius: 0px !important;
+            box-shadow: none !important;
+            color: black !important;
+
+            // For action planner tooltips
+            &.actions {
+                text-align: start;
+            }
+        }
+
+        .pill {
+            border-radius: .5rem;
+            background-color: green;
+            margin-right: 5px;
+            padding: 5px;
+            color: black;
+        }
+
+        .popover {
+            color: black;
+        }
+    }
+
+}
+
+#ui-bottom {
+    align-items: start;
+}

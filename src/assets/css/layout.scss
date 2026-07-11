@@ -1,0 +1,64 @@
+@layer system {
+
+    .MY_SYSTEM_ID,
+    #dnd-action-dragged-el {
+        .col {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .row {
+            display: flex;
+            flex-direction: row;
+        }
+
+
+        .row.wrap {
+            flex-wrap: wrap;
+        }
+
+        .center {
+            align-items: center;
+        }
+
+        .start {
+            align-items: start;
+        }
+
+        .end {
+            align-items: end;
+        }
+
+        .col.center,
+        .center-text,
+        .center-text input {
+            text-align: center;
+        }
+
+        .grow {
+            flex-grow: 1;
+        }
+
+        .basis {
+            flex-basis: 1;
+        }
+
+        // Make sure that styling persists even for our dragged element
+        // For evenly distributed children
+        .even {
+            &>* {
+                // align-items: center;
+                flex-basis: 0;
+                flex-grow: 1;
+                min-width: 0;
+            }
+
+            .grow-2 {
+                flex-grow: 2;
+            }
+            .grow-3 {
+                flex-grow: 3;
+            }
+        }
+    }
+}
