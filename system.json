@@ -16,18 +16,13 @@
   ],
   "relationships": {
     "systems": [],
-    "requires": [
-
-    ], 
-    "recommends": [
-
-    ]
+    "requires": [],
+    "recommends": []
   },
   "esmodules": [
     "system.mjs"
   ],
-  "scripts": [
-  ],
+  "scripts": [],
   "styles": [
     "system.css"
   ],
@@ -38,6 +33,21 @@
       "path": "languages/en.json"
     }
   ],
+  "documentTypes": {
+    "Actor": {
+      "player": {
+        "htmlFields": [
+          "notes"
+        ]
+      }    
+    },
+    "Item": {
+      "gear": {}
+    },
+    "ChatMessage": {
+      "basic_test": {}
+    }
+  },
   "url": "#{URL}#",
   "manifest": "#{MANIFEST}#",
   "download": "#{DOWNLOAD}#",
