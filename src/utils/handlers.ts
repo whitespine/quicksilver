@@ -3,28 +3,31 @@
  */
 
 // Function will be only called once
-export function once(fn) {
-    return function (event) {
-        if (fn) fn.call(this, event);
-        fn = null;
+export function once(fn: (evt: Event) => any) {
+    let done = false;
+    return function (event: Event) {
+        if(!done) {
+            fn(event);
+        }
+        done = true;
     };
 }
 
 // Stop events dead in their tracks
-export function stop(evt) {
+export function stop(evt: Event) {
     evt.preventDefault();
     evt.stopPropagation();
     return evt;
 }
 
 // Stop propagation only
-export function stopProp(evt) {
+export function stopProp(evt: Event) {
     evt.stopPropagation();
     return evt;
 }
 
 // Prevent default only
-export function prevent(evt) {
+export function prevent(evt: Event) {
     evt.stopPropagation();
     return evt;
 }

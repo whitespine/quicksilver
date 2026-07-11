@@ -15,24 +15,31 @@
  * This way, any time the embedded collection is updated, we either do a first time initialization or a minimal update
  * of this SvelteMap, and likewise make any observation of this collection reactive.
  * This reactivity is not deep - CORE_INJECTS is necessary so the documents themselves are reactive
+ * 
+ * Note!!! when we patch `system`, you might be wondering if this is actualy applying any deep reactivity to our data models.
+ * The answer is no - data models are re-generated any time the underlying _source is changed.
+ * Therefore, $state and $derived don't _generally_ serve any purpose in these models,
+ * however, in some cases you might wish to have a $state on a model that is NOT derived from source, 
+ * and that can be manipulated via other events (such as sockets, etcetera)
  */
 
 import { SvelteMap } from "svelte/reactivity";
 
 // Simple wrapper around a single svelte state
-class Statelet {
-    constructor(initial) {
+class Statelet<T> {
+    value: T;
+    constructor(initial: T) {
         this.value = $state(initial);
     }
 }
 
 // Add getters and setters for a statelet
-function stateletKey(key) {
+function stateletKey(key: string) {
     return `_STATELET__${key}`;
 }
 
 // Get a statelet, or initialize+grab it if not yet assigned
-function safeGetStatelet(object, sk, initial_value) {
+function safeGetStatelet<T>(object: any, sk: string, initial_value: T) {
     if (!(sk in object)) {
         object[sk] = new Statelet(initial_value);
     }
@@ -41,7 +48,7 @@ function safeGetStatelet(object, sk, initial_value) {
 
 // Call during a _configure to inject a Statelet and appropriate getters and setters, to make any field reactive
 // initial_value does not really matter
-export function injectReactive(object, key, hidden_key=null) {
+export function injectReactive(object: any, key: string, hidden_key?: string) {
     let sk = hidden_key ?? stateletKey(key);
     Object.defineProperty(object, key, {
         get: function () { return safeGetStatelet(object, sk, null).value },
@@ -61,24 +68,26 @@ const CORE_INJECTS = [
         target: Item,
         keys: ["name", "img", "system"]
     }, {
+        target: ActiveEffect,
+        keys: ["name", "img", "system"]
+    }, {
         target: Combat,
         keys: ["system"]
-    }, {
-        target: Roll,
-        keys: ["rolls"] // TODO more
     }, {
         target: Combatant,
         keys: ["name", "img", "system"]
     }, {
         target: ChatMessage,
-        keys: ["rolls", "flags"]
+        keys: ["rolls", "flags", "system"]
     }
 ];
 
 // Hijacks the configure function on a predefined set of core documents to be reactive
 export function injectAllCoreDocumentsReactivity() {
     for (let inject of CORE_INJECTS) {
+        //@ts-ignore
         const original_configure = inject.target.prototype._configure;
+        //@ts-ignore
         inject.target.prototype._configure = function (options = {}) {
             const original_this = this;
             original_configure.call(original_this, options);
@@ -91,6 +100,18 @@ export function injectAllCoreDocumentsReactivity() {
     }
 }
 
+// Augment embedded collection to have the right
+declare global {
+    namespace foundry.abstract {
+        interface EmbeddedCollection<
+            out ContainedDocument extends foundry.abstract.Document.Any,
+            out ParentDocument extends foundry.abstract.Document.Any,
+            out Methods extends Collection.Methods.Any> { // = foundry.abstract.EmbeddedCollection.Methods<ContainedDocument>>
+            svelte: SvelteMap<string, ContainedDocument>
+        }
+    }
+}
+
 // Monkeypatches EmbeddedCollection to have and maintain a `.svelte` map of instantiated documents
 export function injectEmbeddedCollectionsReactivity() {
     const origInitialize = foundry.abstract.EmbeddedCollection.prototype.initialize;
@@ -99,10 +120,10 @@ export function injectEmbeddedCollectionsReactivity() {
         origInitialize.call(original_this, options);
 
         // Setup reactive map if we haven't
-        if(!("svelte" in this)) { this.svelte = new SvelteMap(); }
+        if (!("svelte" in this)) { (this as foundry.abstract.EmbeddedCollection<any, any, any>).svelte = new SvelteMap(); }
 
         // Get all records we have initialized
-        const initializedIds = new Set();
+        const initializedIds = new Set<string>();
         for (const [id, doc] of this.entries()) {
             if (doc) initializedIds.add(id);
         }

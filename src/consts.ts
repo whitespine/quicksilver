@@ -14,7 +14,8 @@ export const MY_SYSTEM_CONSTS = {
 
     // Keys for socket actions
     socket: {
-        example: "EXAMPLE_SOCKET_ACTION"
+        example: "EXAMPLE_SOCKET_ACTION",
+        suspense: "ROLL_SUSPENSE"
     },
 
     // Add whatever other constants you need

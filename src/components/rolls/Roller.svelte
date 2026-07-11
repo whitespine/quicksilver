@@ -1,23 +1,24 @@
 <script lang="ts">
-    import { formulaFor, rollCheck } from "../../utils/roll";
-    import Incrementer from "../fields/Incrementer.svelte";
-    import { RollerState } from "./roller_state.svelte";
+    import { GlobalRollerState } from "./prompt/roller_state.svelte";
     import { stop } from "../../utils/handlers";
     import { slide } from "svelte/transition";
+    import TestPrompt from "./prompt/TestPrompt.svelte";
+    import { ControlState } from "../../utils/control.svelte";
 
     /**
      * Runs when they press the button at the bottom
      */
-    // Roll handler
-    async function roll(mode) {
-        RollerState.params.mode = mode;
-        rollCheck(RollerState.params);
+     function toggle(e) {
+        stop(e);
+        GlobalRollerState.visible = !GlobalRollerState.visible;
     }
 
-    function onClickRoot(e) {
-        stop(e);
-        RollerState.visible = !RollerState.visible;
-    }
+    $effect(() => {
+        GlobalRollerState.speaker = ControlState.speaker;
+    });
+    $effect(() => {
+        GlobalRollerState.opponents = ControlState.targeted_tokens;
+    });
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -26,50 +27,25 @@
     <div
         class={{
             root: true,
-            contracted: !RollerState.visible,
-            expanded: RollerState.visible,
+            col: true,
+            contracted: !GlobalRollerState.visible,
+            expanded: GlobalRollerState.visible,
+            "inner-box": true
         }}
-        onclick={onClickRoot}
     >
-        <h1>Roll</h1>
-        {#if RollerState.visible}
+        <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+        <h1 class="header" onclick={toggle}>Roll</h1>
+        {#if GlobalRollerState.visible}
             <div transition:slide>
-                <div class="difficulty">
-                    <span>Difficulty:</span>
-                    <Incrementer
-                        type="number"
-                        name="difficulty"
-                        min="0"
-                        bind:value={RollerState.params.difficulty}
-                    />
-                </div>
-                <div class="bonus">
-                    <span>Bonus:</span>
-                    <Incrementer
-                        type="number"
-                        name="bonus"
-                        min="0"
-                        bind:value={RollerState.params.bonus}
-                    />
-                </div>
-                <div class="roll-buttons">
-                    <button onclick={(e) => [stop(e), roll("disadvantage")]}>
-                        Disadvantage
-                    </button>
-                    <button onclick={(e) => [stop(e), roll("standard")]}> Standard </button>
-                    <button onclick={(e) => [stop(e), roll("advantage")]}>
-                        Advantage
-                    </button>
-                </div>
+                <TestPrompt state={GlobalRollerState}></TestPrompt>
             </div>
         {/if}
     </div>
 </div>
 
 <style lang="scss">
-    .anchor, .root {
-        width: 350px;
-        margin-bottom: -16px;
+    .anchor,
+    .root {
         align-self: end;
     }
 
@@ -77,46 +53,30 @@
         position: relative;
     }
 
+    .header {
+        cursor: pointer;
+    }
+
     .root {
         // This is what keeps it where it ought to be!
-        position: absolute;
+        position: fixed;
+        width: 250px;
 
         // Make it mostly on top of things, but not too ontop!
         z-index: calc(var(--z-index-ui) + 10);
         pointer-events: all;
 
         // Coloring and styling of the background
-        background-color: var(--slot-color);
         border-radius: 10px 10px 0px 0px;
-        padding: 5px;
-
-        // Layout in a sensible way
-        display: flex;
-        flex-direction: column;
-        text-align: center;
 
         transition: all;
+        bottom: 1px;
         &.expanded {
-            bottom: 16px;
+            z-index: calc(var(--z-index-ui) + 1000);
         }
 
         &.contracted {
-            bottom: 0px;
             cursor: pointer;
-        }
-    }
-
-    .bonus, .difficulty {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .roll-buttons {
-        display: flex;
-        flex-direction: row;
-        > * {
-            flex-grow: 1;
         }
     }
 </style>

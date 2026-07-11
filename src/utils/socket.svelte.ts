@@ -1,10 +1,17 @@
 import { MY_SYSTEM_CONSTS } from "../consts";
+import { onReceiveSuspense, type SuspenseBroadcast } from "./suspense.svelte";
+
+interface ExampleBroadcast {
+    roll_json: Roll.Data,
+    user_id: string,
+    id: string
+}
 
 /**
  * Our example socket event sends a roll and alerts its result
  * @param {Any} payload The payload sent via sendSocket
  */
-export function onReceiveExample(payload) {
+export function onReceiveExample(payload: ExampleBroadcast) {
     // Hydrate roll and dsn it
     let { roll_json, user_id, id } = payload;
     let roll = Roll.fromData(roll_json);
@@ -21,19 +28,17 @@ export function initSockets() {
             case MY_SYSTEM_CONSTS.socket.example:
                 onReceiveExample(payload)
                 break;
+            case MY_SYSTEM_CONSTS.socket.suspense:
+                onReceiveSuspense(payload);
+                break;
             default:
                 ui.notifications.warn(`Unhandled MY_SYSTEM_ID event type ${type}`);
         }
     });
 }
 
-/**
- * 
- * @param {string} type The message type. Use something from MY_SYSTEM_CONSTS.socket
- * @param {any} payload Arbitrary json data
- * @returns {Promise<any>}
- */
-export function sendSocket(type, payload) {
+// Todo we probably want to correlate string and payload
+export function sendSocket(type: string, payload: ExampleBroadcast | SuspenseBroadcast) {
     return game.socket.emit(`system.${game.system.id}`, {
         type,
         payload

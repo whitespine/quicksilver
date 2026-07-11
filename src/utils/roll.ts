@@ -1,19 +1,19 @@
 import { suspense } from "./suspense.svelte";
 import { targetedTokens } from "./target.svelte";
 
-/** An attempt at a skill or other basic check check. Customize to suite your system - all the parameters of a roll should be contained herein
- * @typedef {object} CheckParams
- * @property {"standard" | "disadvantage" | "advantage"} mode The mode for the roll
- * @property {number} difficulty The difficulty of the roll
- * @property {number} bonus The bonus to the roll
- * @property {string} [author] The author to override. 
- */
+
+export interface CheckParams {
+    mode: "standard" | "disadvantage" | "advantage";
+    // The number to beat
+    difficulty: number;
+    // A fixed bonus
+    bonus: number;
+    author?: string;
+}
 
 /** Produce a formula for a roll with a given bonus. Customize this to suite your system
- * 
- * @param {CheckParams} params The roll params
  */
-export function formulaFor(params) {
+export function formulaFor(params: CheckParams) {
     if(params.mode == "advantage") {
         return `2d6k1 + ${params.bonus}`;
     } else if(params.mode == "disadvantage") {
@@ -32,7 +32,7 @@ export function formulaFor(params) {
  *   roll: Roll
  * }>}
  */
-export async function rollCheck(check_details, speaker=null) {
+export async function rollCheck(check_details: CheckParams, speaker=null) {
     let formula = formulaFor(check_details);
     let roll = await new Roll(formula).roll();
 

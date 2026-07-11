@@ -1,4 +1,4 @@
-import { MY_SYSTEM_CONSTS } from "../consts";
+import { ANIMON } from "../consts";
 import { sleep } from "./time";
 import { SvelteSet } from "svelte/reactivity";
 import { sendSocket } from "./socket.svelte";
@@ -13,11 +13,8 @@ import { sendSocket } from "./socket.svelte";
  * If no delay is set, will resolve "immediately" via whatever your configured foundry roll mechanisms are.
  * 
  * Suspense state is tracked via the suspenseStatus function
- * 
- * @param {Roll} roll An resolved roll
- * @returns {string} The suspense id
  */
-export function suspense(roll) {
+export function suspense(roll: Roll<any>): string {
     // Moves the result up or down by one
     let id = foundry.utils.randomID();
     if (!roll.result) throw new TypeError("Roll must be rolled before you suspense it");
@@ -28,32 +25,30 @@ export function suspense(roll) {
     wait(roll, game.user).then(() => suspenseSet.delete(id));
     // Tell everyone else to handle it
 
-    /** @@type {SuspenseBroadcast} */
     let payload = {
         id,
         user_id: game.user._id,
         roll_json: roll.toJSON()
     };
-    sendSocket(MY_SYSTEM_CONSTS.socket.suspense, payload);
+    sendSocket(ANIMON.socket.suspense, payload);
 
     return id;
 }
 
-/** The broadcast for a suspense thingy
- * @typedef {object} SuspenseBroadcast
- * @property {string} id Unique id of this "suspense item"
- * @property {string} user_id The id of the user performing the roll, for styling purposes
- * @property {object} roll_json The encoded roll of this suspense item. It should be resolved!
- */
+export interface SuspenseBroadcast {
+    id: string,
+    user_id: string,
+    roll_json: any
+}
 
 
 /**
  * Wait for a roll to resolve via suspense settings
  * @param {Roll} roll 
  */
-async function wait(roll, user) {
-    if (game.dice3d) {
-        await game.dice3d.showForRoll(roll, user, false);
+async function wait(roll: Roll<any>, user: User) {
+    if ((game as any).dice3d) {
+        await (game as any).dice3d.showForRoll(roll, user, false);
     } else {
         await sleep(1000);
     }
@@ -61,9 +56,8 @@ async function wait(roll, user) {
 
 /**
  * Handle incoming suspense events
- * @param {SuspenseBroadcast} payload Broadcast received from
  */
-export function onReceiveSuspense(payload) {
+export function onReceiveSuspense(payload: SuspenseBroadcast) {
     // Hydrate roll and dsn it
     let { roll_json, user_id, id } = payload;
     suspenseSet.add(id);
@@ -71,14 +65,15 @@ export function onReceiveSuspense(payload) {
     let user = game.users.get(user_id) ?? game.user;
     wait(roll, user).then(() => suspenseSet.delete(id));
 }
-// Our current things in suspense
-const suspenseSet = new SvelteSet();
+
+// Our current things in suspense. If this .has something, its rolling! Hide results as appropriate
+const suspenseSet = new SvelteSet<string>();
 
 /**
  * 
  * @param {string} id The suspense id
  * @returns {boolean} True iff in suspense
  */
-export function inSuspense(id) {
+export function inSuspense(id: string) {
     return suspenseSet.has(id);
 }

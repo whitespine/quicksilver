@@ -9,7 +9,7 @@
  * @param {number} level Ownership level
  * @returns {User[]} An Array of users
  */
-export function onlineOwners(document, level = CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER) {
+export function onlineOwners(document: foundry.abstract.Document<any, any, any>, level = CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER) {
     return owners(document, level).filter(u => u.active);
 }
 
@@ -20,11 +20,10 @@ export function onlineOwners(document, level = CONST.DOCUMENT_OWNERSHIP_LEVELS.O
  * @param {level} level Minimum ownership level
  * @returns 
  */
-export function owners(document, level = CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER) {
-    let ownership = document.ownership ?? { default: 0 };
+export function owners(document: foundry.abstract.Document<any, any, any>, level = CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER) {
     let result = [];
     for (let user of game.users.contents) {
-        if (user.isGM || ((ownership[user.id] ?? ownership["default"] ?? 0) >= level)) {
+        if (user.isGM || document.getUserLevel(user) >= level) {
             result.push(user);
         }
     }
