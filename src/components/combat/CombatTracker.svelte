@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
     let { context } = $props();
     let combat = $derived(context.combat);
 </script>

@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
     import { formulaFor, rollCheck } from "../../utils/roll";
     import Incrementer from "../fields/Incrementer.svelte";
     import { RollerState } from "./roller_state.svelte";

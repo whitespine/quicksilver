@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
     import Portrait from "../../fields/Portrait.svelte";
     import UpdateInput from "../../fields/UpdateInput.svelte";
     let { context, app } = $props();

@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
     import UpdateInput from "../../fields/UpdateInput.svelte";
     import { stop } from "../../../utils/handlers";
     import Portrait from "../../fields/Portrait.svelte";

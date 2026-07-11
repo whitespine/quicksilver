@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
     import { stop } from "../../../utils/handlers";
     let { app, context } = $props();
     import Portrait from "../../fields/Portrait.svelte";

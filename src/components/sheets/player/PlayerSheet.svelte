@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
     import { stop } from "../../../utils/handlers";
     import Portrait from "../../fields/Portrait.svelte";
     import ProsemirrorField from "../../fields/ProsemirrorField.svelte";

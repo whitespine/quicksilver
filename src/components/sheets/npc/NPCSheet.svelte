@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
     import NPCViewSheet from "./NPCViewSheet.svelte";
     import NPCEditSheet from "./NPCEditSheet.svelte";
     let { edit = false, context, app } = $props();
