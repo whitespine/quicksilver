@@ -1,0 +1,23 @@
+import { PlayerSheet } from "./ActorSheet";
+import { GearSheet } from "./ItemSheet";
+import loc from "../utils/localize";
+
+export function setupSheets() {
+    const configs: Array<[
+        any, 
+        foundry.applications.api.DocumentSheetV2.AnyConstructor,
+        foundry.applications.apps.DocumentSheetConfig.RegisterSheetOptions<any>
+    ]> = [
+        [Actor, PlayerSheet, { types: ["player"] }],
+        [Item, GearSheet, { types: ["gear"] }],
+        [ActiveEffect, UpgradeSheet, { types: ["upgrade"] }],
+    ];
+
+    for (let [doc, sheet, options] of configs) {
+        foundry.applications.apps.DocumentSheetConfig.registerSheet(doc, game.system.id, sheet, {
+            makeDefault: true,
+            label: () => loc(`DOCUMENT.${doc.name}`),
+            ...options,
+        });
+    }
+}
